@@ -1,0 +1,27 @@
+package com.example.paymentorderservice.service;
+
+import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.model.Order;
+import org.springframework.stereotype.Service;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Service
+public class OrderService {
+
+    private final Map<Long, Order> orders = new ConcurrentHashMap<>();
+    private final AtomicLong idSequence = new AtomicLong(1);
+
+    public Order createOrder(CreateOrderRequest request) {
+        Long id = idSequence.getAndIncrement();
+        Order order = new Order(id, request.customerName(), request.productName(), request.quantity(), request.price(), "CREATED");
+        orders.put(id, order);
+        return order;
+    }
+
+    public Optional<Order> findById(long id) {
+        return Optional.ofNullable(orders.get(id));
+    }
+}
