@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/orders")
 public class OrderController {
@@ -35,6 +37,12 @@ public class OrderController {
         return orderService.findById(id)
                 .map(ResponseEntity ::ok)
                 .orElseThrow(() -> new OrderNotFoundException(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Order>> getAllOrders(){
+        List<Order> orders = orderService.findAll();
+        return ResponseEntity.ok(orders);
     }
 
 

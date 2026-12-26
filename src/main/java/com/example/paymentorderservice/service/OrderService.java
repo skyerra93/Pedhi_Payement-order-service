@@ -3,6 +3,9 @@ package com.example.paymentorderservice.service;
 import com.example.paymentorderservice.dto.CreateOrderRequest;
 import com.example.paymentorderservice.model.Order;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,5 +26,9 @@ public class OrderService {
 
     public Optional<Order> findById(long id) {
         return Optional.ofNullable(orders.get(id));
+    }
+
+    public List<Order> findAll(){
+        return new ArrayList<>(orders.values());
     }
 }
