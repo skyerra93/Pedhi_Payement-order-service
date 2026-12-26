@@ -1,5 +1,6 @@
 package com.example.paymentorderservice.exception;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,5 +20,17 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = Map.of("error", "Validation failed",
                 "fields", fields);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleOrderNotFound(
+            OrderNotFoundException ex) {
+
+        Map<String, Object> body = Map.of(
+                "error", "Order not found",
+                "id", ex.getId()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 }

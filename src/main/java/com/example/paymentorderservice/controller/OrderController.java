@@ -1,6 +1,7 @@
 package com.example.paymentorderservice.controller;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
 import com.example.paymentorderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -33,7 +34,7 @@ public class OrderController {
     public ResponseEntity<Order> getOrder(@PathVariable Long id){
         return orderService.findById(id)
                 .map(ResponseEntity ::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
 
