@@ -1,9 +1,10 @@
 package com.example.paymentorderservice.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.example.paymentorderservice.model.OrderStatus;
+import jakarta.validation.constraints.NotNull;
 
 public record  UpdateOrderStatusRequest (
-        @NotBlank(message = "Status is required")
-        String status) {
+        @NotNull(message = "Status is required")
+        OrderStatus status) {
 }
 

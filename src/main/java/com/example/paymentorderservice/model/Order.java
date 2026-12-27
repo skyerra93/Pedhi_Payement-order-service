@@ -9,11 +9,11 @@ public class Order {
     private String productName;
     private int quantity;
     private BigDecimal price;
-    private String status;
+    private OrderStatus status;
 
     public Order() {
     }
-    public Order(Long id, String customerName, String productName, int quantity, BigDecimal price, String status) {
+    public Order(Long id, String customerName, String productName, int quantity, BigDecimal price, OrderStatus status) {
         this.id = id;
         this.customerName = customerName;
         this.productName = productName;
@@ -47,11 +47,11 @@ public class Order {
     }
 
 
-    public String getStatus() {
+    public OrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(OrderStatus status) {
         this.status = status;
     }
 }
