@@ -1,6 +1,7 @@
 package com.example.paymentorderservice.service;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
 import org.springframework.stereotype.Service;
 
@@ -30,5 +31,16 @@ public class OrderService {
 
     public List<Order> findAll(){
         return new ArrayList<>(orders.values());
+    }
+
+    public Order updateStatus(Long id, String status) {
+        Order order =  orders.get(id);
+
+    if(order == null){
+        throw new OrderNotFoundException(id);
+    }
+
+        order.setStatus(status);
+        return order;
     }
 }

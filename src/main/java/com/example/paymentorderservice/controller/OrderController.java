@@ -1,6 +1,7 @@
 package com.example.paymentorderservice.controller;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.dto.UpdateOrderStatusRequest;
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
 import com.example.paymentorderservice.service.OrderService;
@@ -43,6 +44,15 @@ public class OrderController {
     public ResponseEntity<List<Order>> getAllOrders(){
         List<Order> orders = orderService.findAll();
         return ResponseEntity.ok(orders);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Order> updateOrderStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderStatusRequest request
+    ){
+        Order updatedOrder = orderService.updateStatus(id, request.status());
+        return ResponseEntity.ok(updatedOrder);
     }
 
 
