@@ -63,4 +63,8 @@ public class OrderService {
             case DELIVERED, CANCELLED -> false;
         };
     }
+
+    public Order cancelOrder(Long id){
+        return updateStatus(id, OrderStatus.CANCELLED);
+    }
 }

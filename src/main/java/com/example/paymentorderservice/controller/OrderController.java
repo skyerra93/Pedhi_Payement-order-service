@@ -55,5 +55,11 @@ public class OrderController {
         return ResponseEntity.ok(updatedOrder);
     }
 
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<Order> cancelOrder(@PathVariable Long id) {
+        Order cancelledOrder = orderService.cancelOrder(id);
+        return ResponseEntity.ok(cancelledOrder);
+    }
+
 
 }
