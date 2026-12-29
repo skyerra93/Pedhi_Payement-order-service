@@ -36,31 +36,33 @@ public class OrderController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrder(@PathVariable Long id){
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id){
         return orderService.findById(id)
-                .map(ResponseEntity ::ok)
+                .map(OrderResponse::from)
+                .map(ResponseEntity::ok)
                 .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<Order>> getAllOrders(){
-        List<Order> orders = orderService.findAll();
+    public ResponseEntity<List<OrderResponse>> getAllOrders(){
+        List<OrderResponse> orders = orderService.findAll()
+                .stream().map(OrderResponse::from).toList();
         return ResponseEntity.ok(orders);
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Order> updateOrderStatus(
+    public ResponseEntity<OrderResponse> updateOrderStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateOrderStatusRequest request
     ){
         Order updatedOrder = orderService.updateStatus(id, request.status());
-        return ResponseEntity.ok(updatedOrder);
+        return ResponseEntity.ok(OrderResponse.from(updatedOrder));
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<Order> cancelOrder(@PathVariable Long id) {
+    public ResponseEntity<OrderResponse> cancelOrder(@PathVariable Long id) {
         Order cancelledOrder = orderService.cancelOrder(id);
-        return ResponseEntity.ok(cancelledOrder);
+        return ResponseEntity.ok(OrderResponse.from(cancelledOrder));
     }
 
 
