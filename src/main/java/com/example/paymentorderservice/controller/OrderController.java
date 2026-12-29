@@ -1,6 +1,7 @@
 package com.example.paymentorderservice.controller;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.dto.OrderResponse;
 import com.example.paymentorderservice.dto.UpdateOrderStatusRequest;
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
@@ -24,12 +25,13 @@ public class OrderController {
 
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(
+    public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody CreateOrderRequest request
             ){
 
         Order created = orderService.createOrder(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        OrderResponse response = OrderResponse.from(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 
