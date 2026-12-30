@@ -2,6 +2,7 @@ package com.example.paymentorderservice.controller;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
 import com.example.paymentorderservice.dto.OrderResponse;
+import com.example.paymentorderservice.dto.PageResponse;
 import com.example.paymentorderservice.dto.UpdateOrderStatusRequest;
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
@@ -43,12 +44,12 @@ public class OrderController {
                 .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
-    @GetMapping
+    /*@GetMapping
     public ResponseEntity<List<OrderResponse>> getAllOrders(){
         List<OrderResponse> orders = orderService.findAll()
                 .stream().map(OrderResponse::from).toList();
         return ResponseEntity.ok(orders);
-    }
+    }*/
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<OrderResponse> updateOrderStatus(
@@ -63,6 +64,31 @@ public class OrderController {
     public ResponseEntity<OrderResponse> cancelOrder(@PathVariable Long id) {
         Order cancelledOrder = orderService.cancelOrder(id);
         return ResponseEntity.ok(OrderResponse.from(cancelledOrder));
+    }
+
+    @GetMapping
+    public ResponseEntity<PageResponse<OrderResponse>> getAllOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id,asc") String sort
+    ) {
+        String[] sortParts = sort.split(",", 2);
+
+        if (sortParts.length != 2) {
+            throw new IllegalArgumentException(
+                    "Sort must look like price,desc"
+            );
+        }
+
+        PageResponse<OrderResponse> response =
+                orderService.findAllPaged(
+                        page,
+                        size,
+                        sortParts[0].trim(),
+                        sortParts[1].trim()
+                );
+
+        return ResponseEntity.ok(response);
     }
 
 

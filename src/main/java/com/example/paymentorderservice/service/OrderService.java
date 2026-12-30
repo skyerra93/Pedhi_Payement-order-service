@@ -1,16 +1,15 @@
 package com.example.paymentorderservice.service;
 
 import com.example.paymentorderservice.dto.CreateOrderRequest;
+import com.example.paymentorderservice.dto.OrderResponse;
+import com.example.paymentorderservice.dto.PageResponse;
 import com.example.paymentorderservice.exception.InvalidStatusTransitionException;
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
 import com.example.paymentorderservice.model.OrderStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -31,8 +30,63 @@ public class OrderService {
         return Optional.ofNullable(orders.get(id));
     }
 
-    public List<Order> findAll(){
+   /* public List<Order> findAll(){
         return new ArrayList<>(orders.values());
+    }*/
+
+    public PageResponse<OrderResponse> findAllPaged(
+            int page,
+            int size,
+            String sortBy,
+            String direction
+    ) {
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("Page size must be between 1 and 100");
+        }
+        Comparator<Order> comparator = switch(sortBy){
+            case "id"-> Comparator.comparing(Order::getId);
+            case "price"-> Comparator.comparing(Order::getPrice);
+            default -> throw new IllegalArgumentException("Sorting is allowed only by id/price");
+
+        };
+        if ("desc".equalsIgnoreCase(direction)) {
+            comparator = comparator.reversed();
+        } else if (!"asc".equalsIgnoreCase(direction)) {
+            throw new IllegalArgumentException(
+                    "Direction must be asc or desc"
+            );
+        }
+
+        List<Order> sortedOrders = new ArrayList<>(orders.values());
+        sortedOrders.sort(comparator);
+
+        long totalElements = sortedOrders.size();
+        int totalPages = totalElements == 0 ? 0:(int) Math.ceil((double) totalElements / size);
+
+        long fromIndex = (long) page * size;
+        List<OrderResponse> content;
+        if (fromIndex >= totalElements) {
+            content = List.of();
+        } else {
+            int from = (int) fromIndex;
+            int to = (int) Math.min(fromIndex + size, totalElements);
+
+            content = sortedOrders.subList(from, to)
+                    .stream()
+                    .map(OrderResponse::from)
+                    .toList();
+        }
+
+        return new PageResponse<>(
+                content,
+                page,
+                size,
+                totalElements,
+                totalPages
+        );
     }
 
     public Order updateStatus(Long id, OrderStatus  status) {
