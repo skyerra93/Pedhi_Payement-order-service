@@ -38,7 +38,8 @@ public class OrderService {
             int page,
             int size,
             String sortBy,
-            String direction
+            String direction,
+            OrderStatus status
     ) {
         if (page < 0) {
             throw new IllegalArgumentException("Page number cannot be negative");
@@ -60,7 +61,14 @@ public class OrderService {
             );
         }
 
-        List<Order> sortedOrders = new ArrayList<>(orders.values());
+        List<Order> filteredOrders = new ArrayList<>();
+        for (Order order : orders.values()) {
+            if(status==null || order.getStatus() == status){
+                filteredOrders.add(order);
+            }
+        }
+
+        List<Order> sortedOrders = filteredOrders;
         sortedOrders.sort(comparator);
 
         long totalElements = sortedOrders.size();

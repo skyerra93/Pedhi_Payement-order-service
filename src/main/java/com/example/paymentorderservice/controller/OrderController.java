@@ -6,6 +6,7 @@ import com.example.paymentorderservice.dto.PageResponse;
 import com.example.paymentorderservice.dto.UpdateOrderStatusRequest;
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
+import com.example.paymentorderservice.model.OrderStatus;
 import com.example.paymentorderservice.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -70,7 +71,8 @@ public class OrderController {
     public ResponseEntity<PageResponse<OrderResponse>> getAllOrders(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id,asc") String sort
+            @RequestParam(defaultValue = "id,asc") String sort,
+            @RequestParam(required = false) OrderStatus status
     ) {
         String[] sortParts = sort.split(",", 2);
 
@@ -85,7 +87,8 @@ public class OrderController {
                         page,
                         size,
                         sortParts[0].trim(),
-                        sortParts[1].trim()
+                        sortParts[1].trim(),
+                        status
                 );
 
         return ResponseEntity.ok(response);
