@@ -72,7 +72,8 @@ public class OrderController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id,asc") String sort,
-            @RequestParam(required = false) OrderStatus status
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) String search
     ) {
         String[] sortParts = sort.split(",", 2);
 
@@ -88,7 +89,8 @@ public class OrderController {
                         size,
                         sortParts[0].trim(),
                         sortParts[1].trim(),
-                        status
+                        status,
+                        search
                 );
 
         return ResponseEntity.ok(response);

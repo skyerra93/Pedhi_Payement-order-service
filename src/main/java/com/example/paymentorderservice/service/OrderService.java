@@ -39,7 +39,8 @@ public class OrderService {
             int size,
             String sortBy,
             String direction,
-            OrderStatus status
+            OrderStatus status,
+            String search
     ) {
         if (page < 0) {
             throw new IllegalArgumentException("Page number cannot be negative");
@@ -62,8 +63,16 @@ public class OrderService {
         }
 
         List<Order> filteredOrders = new ArrayList<>();
+        String searchText = search == null ? "" : search.trim().toLowerCase();
         for (Order order : orders.values()) {
-            if(status==null || order.getStatus() == status){
+            boolean statusMatches =
+                    status == null || order.getStatus() == status;
+            boolean searchMatches =
+                    searchText.isEmpty()
+                            || order.getCustomerName().toLowerCase().contains(searchText)
+                            || order.getProductName().toLowerCase().contains(searchText);
+
+            if (statusMatches && searchMatches) {
                 filteredOrders.add(order);
             }
         }
