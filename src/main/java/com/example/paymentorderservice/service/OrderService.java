@@ -7,32 +7,37 @@ import com.example.paymentorderservice.exception.InvalidStatusTransitionExceptio
 import com.example.paymentorderservice.exception.OrderNotFoundException;
 import com.example.paymentorderservice.model.Order;
 import com.example.paymentorderservice.model.OrderStatus;
+import com.example.paymentorderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class OrderService {
 
-    private final Map<Long, Order> orders = new ConcurrentHashMap<>();
-    private final AtomicLong idSequence = new AtomicLong(1);
+    private final OrderRepository orderRepository;
+
+    public OrderService(OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
+    }
 
     public Order createOrder(CreateOrderRequest request) {
-        Long id = idSequence.getAndIncrement();
-        Order order = new Order(id, request.customerName(), request.productName(), request.quantity(), request.price(), OrderStatus.CREATED);
-        orders.put(id, order);
-        return order;
+        Order order = new Order(
+                null,
+                request.customerName(),
+                request.productName(),
+                request.quantity(),
+                request.price(),
+                OrderStatus.CREATED
+        );
+
+        return orderRepository.save(order);
     }
 
     public Optional<Order> findById(long id) {
-        return Optional.ofNullable(orders.get(id));
+        return orderRepository.findById(id);
     }
 
-   /* public List<Order> findAll(){
-        return new ArrayList<>(orders.values());
-    }*/
 
     public PageResponse<OrderResponse> findAllPaged(
             int page,
@@ -64,7 +69,7 @@ public class OrderService {
 
         List<Order> filteredOrders = new ArrayList<>();
         String searchText = search == null ? "" : search.trim().toLowerCase();
-        for (Order order : orders.values()) {
+        for (Order order : orderRepository.findAll()) {
             boolean statusMatches =
                     status == null || order.getStatus() == status;
             boolean searchMatches =
@@ -107,18 +112,16 @@ public class OrderService {
     }
 
     public Order updateStatus(Long id, OrderStatus  status) {
-        Order order =  orders.get(id);
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
 
-    if(order == null){
-        throw new OrderNotFoundException(id);
-    }
 
         if (!isValidTransition(order.getStatus(), status)) {
             throw new InvalidStatusTransitionException(
                     order.getStatus(), status);
         }
         order.setStatus(status);
-        return order;
+        return orderRepository.save(order);
     }
 
     private boolean isValidTransition(
